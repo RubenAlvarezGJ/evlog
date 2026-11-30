@@ -1,3 +1,7 @@
+# Clang
+.clang-format
+.clangd
+
 # Prerequisites
 *.d
 
