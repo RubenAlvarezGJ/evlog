@@ -1,1 +1,7 @@
-int main() { return 0; }
+#include <print>
+
+int main() {
+	std::print("Hello World\n");
+
+	return 0;
+}
