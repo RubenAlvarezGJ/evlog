@@ -1,8 +1,14 @@
 #pragma once
+#include <concepts>
 #include <cstdint>
 #include <fstream>
 #include <string>
 #include <vector>
+
+template <typename T>
+concept FixedWidthUnsigned =
+    std::same_as<T, std::uint32_t> || std::same_as<T, std::uint16_t> ||
+    std::same_as<T, std::uint8_t>;
 
 class EventLog {
   public:
@@ -55,7 +61,7 @@ class EventLog {
 	 * @return Pointer to the next byte in the buffer.
 	 */
 
-	template <typename T>
+	template <FixedWidthUnsigned T>
 	std::byte *write_LE(const T value, std::byte *&position);
 
 	std::fstream file_;

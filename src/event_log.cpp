@@ -25,7 +25,7 @@ std::array<std::byte, 7> EventLog::construct_header(std::uint32_t checksum,
 	return header;
 }
 
-template <typename T>
+template <FixedWidthUnsigned T>
 std::byte *EventLog::write_LE(const T value, std::byte *&position) {
 	std::size_t size = sizeof(value);
 
