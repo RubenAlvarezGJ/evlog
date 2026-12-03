@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Event log library
-add_library(evloglib src/event_log.cpp)
+add_library(evloglib src/event_log.cpp src/record_format.cpp)
 target_include_directories(evloglib PUBLIC include)
 
 # Main program
@@ -24,8 +24,8 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 
 # Tests
-add_executable(tests tests/event_log_test.cpp)
-target_link_libraries(tests PRIVATE evloglib GTest::gtest_main)
+add_executable(tests tests/record_format_test.cpp)
+target_link_libraries(tests PRIVATE evloglib GTest::gtest_main GTest::gmock)
 
 include(GoogleTest)
 gtest_discover_tests(tests)
