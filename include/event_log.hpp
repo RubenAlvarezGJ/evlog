@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <fstream>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -33,5 +34,7 @@ class EventLog {
 	std::vector<std::byte> read_record(std::size_t offset);
 
   private:
+	void append_bytes(const std::vector<std::byte> &record);
+
 	std::fstream file_;
 };

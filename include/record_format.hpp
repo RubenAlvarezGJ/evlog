@@ -2,6 +2,8 @@
 #include <array>
 #include <concepts>
 #include <cstdint>
+#include <span>
+#include <vector>
 
 template <typename T>
 concept FixedWidthUnsigned =
@@ -12,7 +14,7 @@ namespace record_format {
 
 /**
  * Constructs and returns a 7-byte header consisting of @p checksum, @p
- * lenght, @p type. The header is returned in little-endian.
+ * length, @p type. The header is returned in little-endian.
  *
  * @param checksum 32-bit checksum.
  * @param length   Length of the data in bytes.
@@ -33,5 +35,11 @@ std::array<std::byte, 7> construct_header(std::uint32_t checksum,
  */
 template <FixedWidthUnsigned T>
 std::byte *write_LE(const T value, std::byte *&position);
+
+/**
+ * Constructs a complete record (header + data)
+ */
+std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
+                                        std::span<const std::byte> data);
 
 } // namespace record_format

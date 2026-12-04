@@ -30,4 +30,21 @@ std::byte *write_LE(const T value, std::byte *&position) {
 	return position;
 }
 
+std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
+                                        std::span<const std::byte> data) {
+	std::vector<std::byte> record{};
+
+	// append header bytes to record
+	for (std::size_t i{}; i < header.size(); ++i) {
+		record.push_back(header.at(i));
+	}
+
+	// append data bytes to record
+	for (std::size_t i{}; i < data.size_bytes(); ++i) {
+		record.push_back(data[i]);
+	}
+
+	return record;
+}
+
 } // namespace record_format
