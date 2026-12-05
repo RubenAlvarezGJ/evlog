@@ -37,7 +37,11 @@ template <FixedWidthUnsigned T>
 std::byte *write_LE(const T value, std::byte *&position);
 
 /**
- * Constructs a complete record (header + data)
+ * Constructs and returns a complete record consisting of @p header and @p data.
+ *
+ * @param header The record's 7-byte header.
+ * @param data   The record's data.
+ * @return The complete record as a byte array.
  */
 std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
                                         std::span<const std::byte> data);
