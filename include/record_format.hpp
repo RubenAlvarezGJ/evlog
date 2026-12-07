@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -26,17 +27,6 @@ std::array<std::byte, 7> construct_header(std::uint32_t checksum,
                                           std::uint8_t type);
 
 /**
- * Writes @p value into a buffer located at @p position one byte at a time
- * in little-endian.
- *
- * @param value    The value written to the buffer.
- * @param position Start of the buffer that is written to.
- * @return Pointer to the next byte in the buffer.
- */
-template <FixedWidthUnsigned T>
-std::byte *write_LE(const T value, std::byte *&position);
-
-/**
  * Constructs and returns a complete record consisting of @p header and @p data.
  *
  * @param header The record's 7-byte header.
@@ -45,5 +35,28 @@ std::byte *write_LE(const T value, std::byte *&position);
  */
 std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
                                         std::span<const std::byte> data);
+
+/**
+ * Writes @p value into a buffer located at @p position one byte at a time
+ * in little-endian.
+ *
+ * @param value    The value written to the buffer.
+ * @param position Start of the buffer that is written to.
+ * @return Pointer to the next byte in the buffer.
+ */
+template <FixedWidthUnsigned T>
+std::byte *write_LE(const T value, std::byte *position);
+
+/**
+ * Reads bytes from a buffer and writes them to @p value. The number of bytes
+ * that are written to @p value depend on its size (e.g. if value is 32 bits, 4
+ * bytes will be read and written from the buffer).
+ *
+ * @param value    The value being written to.
+ * @param position Start of the buffer that is being read from.
+ * @return Pointer to the next byte in the buffer.
+ */
+template <FixedWidthUnsigned T>
+std::byte *read_LE(T &value, const std::byte *position);
 
 } // namespace record_format

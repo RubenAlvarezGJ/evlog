@@ -1,4 +1,6 @@
 #pragma once
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <fstream>
 #include <span>
@@ -35,6 +37,8 @@ class EventLog {
 
   private:
 	void append_bytes(const std::vector<std::byte> &record);
+	std::array<std::byte, 7> read_header(std::size_t offset);
+	std::vector<std::byte> read_data(std::size_t offset, std::uint16_t length);
 
 	std::fstream file_;
 };
