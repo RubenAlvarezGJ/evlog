@@ -16,20 +16,6 @@ std::array<std::byte, 7> construct_header(std::uint32_t checksum,
 	return header;
 }
 
-template <FixedWidthUnsigned T>
-std::byte *write_LE(const T value, std::byte *&position) {
-	std::size_t size = sizeof(value);
-
-	// Assign bytes from value (beginning from the most significant byte) to
-	// position.
-	for (std::size_t i = 0; i < size; i++) {
-		*position = static_cast<std::byte>(value >> (8 * i));
-		position++;
-	}
-
-	return position;
-}
-
 std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
                                         std::span<const std::byte> data) {
 	std::vector<std::byte> record{};
@@ -46,5 +32,36 @@ std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
 
 	return record;
 }
+
+template <FixedWidthUnsigned T>
+std::byte *write_LE(const T value, std::byte *position) {
+	// Assign bytes from value (beginning from the most significant byte) to
+	// position.
+	for (std::size_t i{}; i < sizeof(value); ++i) {
+		*position = static_cast<std::byte>(value >> (8 * i));
+		++position;
+	}
+
+	return position;
+}
+
+template std::byte *write_LE(std::uint8_t, std::byte *position);
+template std::byte *write_LE(std::uint16_t, std::byte *position);
+template std::byte *write_LE(std::uint32_t, std::byte *position);
+
+template <FixedWidthUnsigned T>
+const std::byte *read_LE(T &value, const std::byte *position) {
+	// Assign byte/s to value beginning from *position
+	for (std::size_t i{}; i < sizeof(value); ++i) {
+		value |= (static_cast<std::uint32_t>(*position) << (8 * i));
+		++position;
+	}
+
+	return position;
+}
+
+template const std::byte *read_LE(std::uint8_t &, const std::byte *position);
+template const std::byte *read_LE(std::uint16_t &, const std::byte *position);
+template const std::byte *read_LE(std::uint32_t &, const std::byte *position);
 
 } // namespace record_format

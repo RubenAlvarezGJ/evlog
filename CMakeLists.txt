@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Event log library
-add_library(evloglib src/event_log.cpp src/record_format.cpp)
+add_library(evloglib src/event_log.cpp src/record_format.cpp src/checksum.cpp)
 target_include_directories(evloglib PUBLIC include)
 
 # Main program
@@ -24,13 +24,13 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 
 # Tests
-add_executable(tests tests/record_format_test.cpp)
+add_executable(tests tests/record_format_test.cpp tests/checksum_test.cpp)
 target_link_libraries(tests PRIVATE evloglib GTest::gtest_main GTest::gmock)
 
 include(GoogleTest)
 gtest_discover_tests(tests)
 
-target_compile_options(evlog PRIVATE
-    -Wall -Wextra -Wpedantic
-    -Wshadow -Wconversion -Wsign-conversion
-)
+set(EVLOG_WARNINGS -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion)
+
+target_compile_options(evloglib PRIVATE -msse4.2 ${EVLOG_WARNINGS})
+target_compile_options(evlog    PRIVATE ${EVLOG_WARNINGS})

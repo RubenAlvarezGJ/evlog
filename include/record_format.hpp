@@ -57,6 +57,6 @@ std::byte *write_LE(const T value, std::byte *position);
  * @return Pointer to the next byte in the buffer.
  */
 template <FixedWidthUnsigned T>
-std::byte *read_LE(T &value, const std::byte *position);
+const std::byte *read_LE(T &value, const std::byte *position);
 
 } // namespace record_format
