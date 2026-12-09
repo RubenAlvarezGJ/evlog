@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -33,7 +34,8 @@ class EventLog {
 	 * @param offset Location where the queried record lives.
 	 * @return Byte array containing a complete record.
 	 */
-	std::vector<std::byte> read_record(std::size_t offset);
+	[[nodiscard]] std::optional<std::vector<std::byte>>
+	read_record(std::size_t offset);
 
   private:
 	void append_bytes(const std::vector<std::byte> &record);

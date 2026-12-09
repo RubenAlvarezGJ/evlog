@@ -1,8 +1,6 @@
 #include "event_log.hpp"
+#include "checksum.hpp"
 #include "record_format.hpp"
-#include <array>
-#include <cstddef>
-#include <vector>
 
 void EventLog::append_record(std::uint32_t checksum, std::uint16_t length,
                              std::uint8_t type,
@@ -16,21 +14,16 @@ void EventLog::append_record(std::uint32_t checksum, std::uint16_t length,
 	append_bytes(record); // appends the record to the log
 }
 
-std::vector<std::byte> EventLog::read_record(std::size_t offset) {
+std::optional<std::vector<std::byte>>
+EventLog::read_record(std::size_t offset) {
 	const std::array<std::byte, 7> header = read_header(offset);
 
-	// retrieve and validate checksum
+	// extract header fields
 	const std::byte *pos = header.data();
 	std::uint32_t checksum{};
-	pos = record_format::read_LE(checksum, pos);
-
-	/**
-	 * Checksum Validation
-	 */
-
-	// extract remaining header fields
 	std::uint16_t length{};
 	std::uint8_t type{};
+	pos = record_format::read_LE(checksum, pos);
 	pos = record_format::read_LE(length, pos);
 	pos = record_format::read_LE(type, pos);
 
@@ -38,6 +31,11 @@ std::vector<std::byte> EventLog::read_record(std::size_t offset) {
 
 	const std::vector<std::byte> record =
 	    record_format::construct_record(header, data);
+
+	// validate checksum
+	if (checksum::crc32c(record) != checksum) {
+		return std::nullopt;
+	}
 
 	return record;
 }
