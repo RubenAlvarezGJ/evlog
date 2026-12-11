@@ -29,13 +29,13 @@ EventLog::read_record(std::size_t offset) {
 
 	const std::vector<std::byte> data = read_data(offset, length);
 
-	const std::vector<std::byte> record =
-	    record_format::construct_record(header, data);
-
-	// validate checksum
-	if (checksum::crc32c(record) != checksum) {
+	// compute the checksum over the data
+	if (checksum::crc32c(data) != checksum) {
 		return std::nullopt;
 	}
+
+	const std::vector<std::byte> record =
+	    record_format::construct_record(header, data);
 
 	return record;
 }
