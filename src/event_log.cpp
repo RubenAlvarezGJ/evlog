@@ -55,10 +55,11 @@ std::array<std::byte, 7> EventLog::read_header(std::size_t offset) {
 
 std::vector<std::byte> EventLog::read_data(std::size_t offset,
                                            std::uint16_t length) {
-	std::vector<std::byte> data{};
+	std::vector<std::byte> data(length);
+	std::size_t data_start_position = offset + 7;
 
-	file_.seekg(offset + 7);
-	file_.read(reinterpret_cast<char *>(data.data()), length);
+	file_.seekg(data_start_position);
+	file_.read(reinterpret_cast<char *>(data.data()), data.size());
 
 	return data;
 }
