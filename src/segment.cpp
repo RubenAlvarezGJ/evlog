@@ -1,22 +1,21 @@
-#include "event_log.hpp"
+#include "segment.hpp"
 #include "checksum.hpp"
 #include "record_format.hpp"
 #include <ios>
 
-void EventLog::append_record(std::uint32_t checksum, std::uint16_t length,
-                             std::uint8_t type,
-                             std::span<const std::byte> data) {
+void Segment::append_record(std::uint32_t checksum, std::uint16_t length,
+                            std::uint8_t type,
+                            std::span<const std::byte> data) {
 	std::array<std::byte, 7> header =
 	    record_format::construct_header(checksum, length, type);
 
 	const std::vector<std::byte> record =
 	    record_format::construct_record(header, data);
 
-	append_bytes(record); // appends the record to the log
+	append_bytes(record); // appends the record to the segment
 }
 
-std::optional<std::vector<std::byte>>
-EventLog::read_record(std::size_t offset) {
+std::optional<std::vector<std::byte>> Segment::read_record(std::size_t offset) {
 	const std::array<std::byte, 7> header = read_header(offset);
 
 	// extract header fields
@@ -41,12 +40,12 @@ EventLog::read_record(std::size_t offset) {
 	return record;
 }
 
-void EventLog::append_bytes(const std::vector<std::byte> &record) {
+void Segment::append_bytes(const std::vector<std::byte> &record) {
 	file_.write(reinterpret_cast<const char *>(record.data()),
 	            static_cast<std::streamoff>(record.size()));
 }
 
-std::array<std::byte, 7> EventLog::read_header(std::size_t offset) {
+std::array<std::byte, 7> Segment::read_header(std::size_t offset) {
 	std::array<std::byte, 7> header{};
 
 	file_.seekg(static_cast<std::streamoff>(offset));
@@ -55,8 +54,8 @@ std::array<std::byte, 7> EventLog::read_header(std::size_t offset) {
 	return header;
 }
 
-std::vector<std::byte> EventLog::read_data(std::size_t offset,
-                                           std::uint16_t length) {
+std::vector<std::byte> Segment::read_data(std::size_t offset,
+                                          std::uint16_t length) {
 	std::vector<std::byte> data(length);
 	std::size_t data_start_position = offset + 7;
 

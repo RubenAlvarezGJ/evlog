@@ -8,13 +8,13 @@
 #include <string>
 #include <vector>
 
-class EventLog {
+class Segment {
   public:
-	explicit EventLog(const std::string &file_name)
+	explicit Segment(const std::string &file_name)
 	    : file_(file_name, std::ios::in | std::ios::out | std::ios::app) {};
 
 	/**
-	 * Appends a complete record to the log. A record consists of a 7 byte
+	 * Appends a complete record to the segment. A record consists of a 7 byte
 	 * header and a stream of data with a maximum size of 2^16 bytes (64 KB).
 	 * The header consists of 3 fields: @p checksum (4 bytes), @p length (2
 	 * bytes), and @p type (1 byte).
@@ -28,8 +28,8 @@ class EventLog {
 	                   std::uint8_t type, std::span<const std::byte> data);
 
 	/**
-	 * Reads a complete record from the log located at @p offset. The record is
-	 * returned as a byte array.
+	 * Reads a complete record from the segment located at @p offset. The record
+	 * is returned as a byte array.
 	 *
 	 * @param offset Location where the queried record lives.
 	 * @return Byte array containing a complete record.
