@@ -7,12 +7,12 @@ void Log::append(std::span<const std::byte> data) {
 		update_current();
 	}
 
-	std::uint64_t offset{}; // TODO: add legitamite offset tracking
 	std::uint32_t checksum = compute_checksum(data);
 	std::uint16_t length = static_cast<std::uint16_t>(data.size());
 	std::uint8_t type = 0x00u; // TODO: replace placeholder 0-value
 
-	current_->append_record(offset, checksum, length, type, data);
+	current_->append_record(current_offset, checksum, length, type, data);
+	++current_offset;
 }
 
 void Log::create_segment() {
