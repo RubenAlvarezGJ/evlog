@@ -1,4 +1,5 @@
 #pragma once
+#include "constants.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -14,18 +15,20 @@ class Segment {
 	    : file_(file_name, std::ios::in | std::ios::out | std::ios::app) {};
 
 	/**
-	 * Appends a complete record to the segment. A record consists of a 7 byte
+	 * Appends a complete record to the segment. A record consists of a 15 byte
 	 * header and a stream of data with a maximum size of 2^16 bytes (64 KB).
-	 * The header consists of 3 fields: @p checksum (4 bytes), @p length (2
-	 * bytes), and @p type (1 byte).
+	 * The header consists of 4 fields: @p offset (8 bytes), @p checksum (4
+	 * bytes), @p length (2 bytes), and @p type (1 byte).
 	 *
+	 * @param offset   64-bit offset.
 	 * @param checksum 32-bit checksum.
 	 * @param length   Length of the data in bytes.
 	 * @param type     Type of record.
 	 * @param data     The data.
 	 */
-	void append_record(std::uint32_t checksum, std::uint16_t length,
-	                   std::uint8_t type, std::span<const std::byte> data);
+	void append_record(std::uint64_t offset, std::uint32_t checksum,
+	                   std::uint16_t length, std::uint8_t type,
+	                   std::span<const std::byte> data);
 
 	/**
 	 * Reads a complete record from the segment located at @p offset. The record
@@ -35,12 +38,16 @@ class Segment {
 	 * @return Byte array containing a complete record.
 	 */
 	[[nodiscard]] std::optional<std::vector<std::byte>>
-	read_record(std::size_t offset);
+	read_record(std::uint64_t offset);
 
   private:
 	void append_bytes(const std::vector<std::byte> &record);
-	std::array<std::byte, 7> read_header(std::size_t offset);
-	std::vector<std::byte> read_data(std::size_t offset, std::uint16_t length);
+
+	std::array<std::byte, constants::header_size>
+	read_header(std::uint64_t offset);
+
+	std::vector<std::byte> read_data(std::uint64_t offset,
+	                                 std::uint16_t length);
 
 	std::fstream file_;
 };

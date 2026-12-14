@@ -1,4 +1,5 @@
 #pragma once
+#include "constants.hpp"
 #include <array>
 #include <concepts>
 #include <cstddef>
@@ -8,33 +9,35 @@
 
 template <typename T>
 concept FixedWidthUnsigned =
-    std::same_as<T, std::uint32_t> || std::same_as<T, std::uint16_t> ||
-    std::same_as<T, std::uint8_t>;
+    std::same_as<T, std::uint64_t> || std::same_as<T, std::uint32_t> ||
+    std::same_as<T, std::uint16_t> || std::same_as<T, std::uint8_t>;
 
 namespace record_format {
 
 /**
- * Constructs and returns a 7-byte header consisting of @p checksum, @p
- * length, @p type. The header is returned in little-endian.
+ * Constructs and returns a 15-byte header consisting of @p offset, @p checksum,
+ * @p length, @p type. The header is returned in little-endian.
  *
+ * @param offset   64-bit offset.
  * @param checksum 32-bit checksum.
  * @param length   Length of the data in bytes.
  * @param type     Type of record.
  * @return Byte array containing the header (little-endian).
  */
-std::array<std::byte, 7> construct_header(std::uint32_t checksum,
-                                          std::uint16_t length,
-                                          std::uint8_t type);
+std::array<std::byte, constants::header_size>
+construct_header(std::uint64_t offset, std::uint32_t checksum,
+                 std::uint16_t length, std::uint8_t type);
 
 /**
  * Constructs and returns a complete record consisting of @p header and @p data.
  *
- * @param header The record's 7-byte header.
+ * @param header The record's 15-byte header.
  * @param data   The record's data.
  * @return The complete record as a byte array.
  */
-std::vector<std::byte> construct_record(const std::array<std::byte, 7> &header,
-                                        std::span<const std::byte> data);
+std::vector<std::byte>
+construct_record(const std::array<std::byte, constants::header_size> &header,
+                 std::span<const std::byte> data);
 
 /**
  * Writes @p value into a buffer located at @p position one byte at a time

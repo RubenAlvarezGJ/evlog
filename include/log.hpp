@@ -16,4 +16,5 @@ class Log {
 
 	Segment *current_{};
 	std::vector<std::unique_ptr<Segment>> segments_;
+	std::size_t current_offset{};
 };
