@@ -15,6 +15,6 @@ class Log {
 	std::uint32_t compute_checksum(std::span<const std::byte> data);
 
 	Segment *current_{};
+	std::size_t current_offset_{};
 	std::vector<std::unique_ptr<Segment>> segments_;
-	std::size_t current_offset{};
 };
