@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <fstream>
 #include <optional>
 #include <span>
@@ -11,8 +12,10 @@
 
 class Segment {
   public:
-	explicit Segment(const std::string &file_name)
-	    : file_(file_name, std::ios::in | std::ios::out | std::ios::app) {};
+	explicit Segment(std::uint64_t base_offset) : base_offset_(base_offset) {
+		std::string file_name = std::format("{:020}.log", base_offset_);
+		file_.open(file_name, std::ios::in | std::ios::out | std::ios::app);
+	};
 
 	/**
 	 * Appends a complete record to the segment. A record consists of a 15 byte
@@ -49,5 +52,6 @@ class Segment {
 	std::vector<std::byte> read_data(std::uint64_t offset,
 	                                 std::uint16_t length);
 
+	std::uint64_t base_offset_{};
 	std::fstream file_;
 };
