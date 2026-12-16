@@ -1,5 +1,4 @@
 #include "checksum.hpp"
-#include <cstdint>
 #include <cstring>
 #include <immintrin.h>
 

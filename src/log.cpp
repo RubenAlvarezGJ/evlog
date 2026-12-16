@@ -1,10 +1,7 @@
 #include "log.hpp"
 #include "checksum.hpp"
 #include "segment.hpp"
-#include <cstddef>
-#include <optional>
 #include <ranges>
-#include <vector>
 
 void Log::append(std::span<const std::byte> data) {
 	if (segments_.empty()) {

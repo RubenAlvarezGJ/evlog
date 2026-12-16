@@ -1,7 +1,9 @@
+#pragma once
 #include "segment.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 

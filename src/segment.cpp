@@ -2,7 +2,6 @@
 #include "checksum.hpp"
 #include "constants.hpp"
 #include "record_format.hpp"
-#include <ios>
 
 void Segment::append_record(std::uint64_t offset, std::uint32_t checksum,
                             std::uint16_t length, std::uint8_t type,
