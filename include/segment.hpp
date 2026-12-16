@@ -43,6 +43,13 @@ class Segment {
 	[[nodiscard]] std::optional<std::vector<std::byte>>
 	read_record(std::uint64_t offset);
 
+	/**
+	 * Returns this segment's base offset.
+	 *
+	 * @return 64-bit base offset.
+	 */
+	std::uint64_t base_offset() const { return base_offset_; }
+
   private:
 	void append_bytes(const std::vector<std::byte> &record);
 
