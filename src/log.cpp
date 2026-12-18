@@ -32,7 +32,7 @@ void Log::create_segment() {
 void Log::update_current() { current_ = segments_.back().get(); }
 
 Segment *Log::find_segment(std::uint64_t offset) {
-	if (size() == 0 || segments_.front()->base_offset() > offset) {
+	if (segments_.front()->base_offset() > offset) {
 		return nullptr;
 	}
 
@@ -45,7 +45,7 @@ Segment *Log::find_segment(std::uint64_t offset) {
 	return nullptr;
 }
 
-bool Log::is_full(std::size_t data_size) {
+bool Log::is_full(std::size_t data_size) const {
 	return (current_->size() + constants::header_size + data_size) >
 	       constants::max_segment_size;
 }

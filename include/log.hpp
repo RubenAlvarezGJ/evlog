@@ -12,7 +12,7 @@ class Log {
 	Log() {
 		create_segment();
 		update_current();
-	};
+	}
 
 	/**
 	 * Appends @p data to the log. The maximum size @p data can be is 64 KB.
@@ -35,13 +35,11 @@ class Log {
 	[[nodiscard]] std::optional<std::vector<std::byte>>
 	read(std::uint64_t offset);
 
-	std::size_t size() const { return segments_.size(); }
-
   private:
 	void create_segment();
 	void update_current();
 	[[nodiscard]] Segment *find_segment(std::uint64_t offset);
-	bool is_full(std::size_t data_size);
+	bool is_full(std::size_t data_size) const;
 
 	Segment *current_{};
 	std::size_t current_offset_{};
