@@ -20,17 +20,15 @@ class Segment {
 	/**
 	 * Appends a complete record to the segment. A record consists of a 15 byte
 	 * header and a stream of data with a maximum size of 2^16 bytes (64 KB).
-	 * The header consists of 4 fields: @p offset (8 bytes), @p checksum (4
-	 * bytes), @p length (2 bytes), and @p type (1 byte).
+	 * The header consists of 4 fields: @p offset (8 bytes), checksum (4
+	 * bytes), length (2 bytes), and @p type (1 byte). Checksum and length
+	 * fields are computed internally from @p data.
 	 *
 	 * @param offset   64-bit offset.
-	 * @param checksum 32-bit checksum.
-	 * @param length   Length of the data in bytes.
 	 * @param type     Type of record.
 	 * @param data     The data.
 	 */
-	void append_record(std::uint64_t offset, std::uint32_t checksum,
-	                   std::uint16_t length, std::uint8_t type,
+	void append_record(std::uint64_t offset, std::uint8_t type,
 	                   std::span<const std::byte> data);
 
 	/**

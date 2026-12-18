@@ -36,7 +36,6 @@ class Log {
   private:
 	void create_segment();
 	void update_current();
-	std::uint32_t compute_checksum(std::span<const std::byte> data);
 	[[nodiscard]] Segment *find_segment(std::uint64_t offset);
 
 	Segment *current_{};

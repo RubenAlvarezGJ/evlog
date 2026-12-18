@@ -3,14 +3,11 @@
 #include "constants.hpp"
 #include "record_format.hpp"
 
-void Segment::append_record(std::uint64_t offset, std::uint32_t checksum,
-                            std::uint16_t length, std::uint8_t type,
+void Segment::append_record(std::uint64_t offset, std::uint8_t type,
                             std::span<const std::byte> data) {
-	std::array<std::byte, constants::header_size> header =
-	    record_format::construct_header(offset, checksum, length, type);
 
 	const std::vector<std::byte> record =
-	    record_format::construct_record(header, data);
+	    record_format::construct_record(offset, type, data);
 
 	append_bytes(record); // appends the record to the segment
 }
@@ -40,8 +37,10 @@ Segment::read_record(std::uint64_t offset) {
 		return std::nullopt;
 	}
 
-	const std::vector<std::byte> record =
-	    record_format::construct_record(header, data);
+	std::vector<std::byte> record;
+	record.reserve(header.size() + length);
+	record.append_range(header);
+	record.append_range(data);
 
 	return record;
 }

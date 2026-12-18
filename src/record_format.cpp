@@ -1,4 +1,5 @@
 #include "record_format.hpp"
+#include "checksum.hpp"
 #include "constants.hpp"
 
 namespace record_format {
@@ -18,20 +19,21 @@ construct_header(std::uint64_t offset, std::uint32_t checksum,
 	return header;
 }
 
-std::vector<std::byte>
-construct_record(const std::array<std::byte, constants::header_size> &header,
-                 std::span<const std::byte> data) {
-	std::vector<std::byte> record{};
+std::vector<std::byte> construct_record(std::uint64_t offset, std::uint8_t type,
+                                        std::span<const std::byte> data) {
+	// Compute checksum and length from the data
+	std::uint32_t checksum = checksum::crc32c(data);
+	std::uint16_t length = static_cast<std::uint16_t>(data.size());
 
-	// append header bytes to record
-	for (std::size_t i{}; i < header.size(); ++i) {
-		record.push_back(header.at(i));
-	}
+	// Construct 15-byte header (little-endian)
+	std::array<std::byte, constants::header_size> header =
+	    construct_header(offset, checksum, length, type);
 
-	// append data bytes to record
-	for (std::size_t i{}; i < data.size_bytes(); ++i) {
-		record.push_back(data[i]);
-	}
+	// Construct the record
+	std::vector<std::byte> record;
+	record.reserve(header.size() + data.size());
+	record.append_range(header);
+	record.append_range(data);
 
 	return record;
 }

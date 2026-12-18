@@ -32,25 +32,29 @@ TEST(RecordFormatTest, ConstructsHeaderLittleEndian) {
 }
 
 TEST(RecordFormatTest, ConstructsRecord) {
-
-	std::array<std::byte, constants::header_size> header = {
-	    std::byte(0x01), std::byte(0x02), std::byte(0x03), std::byte(0x04),
-	    std::byte(0x05), std::byte(0x06), std::byte(0x07), std::byte(0x08),
-	    std::byte(0x09), std::byte(0x0A), std::byte(0x0B), std::byte(0x0C),
-	    std::byte(0x0D), std::byte(0x0E), std::byte(0x0F)};
-
+	std::uint64_t offset = 1;
+	std::uint8_t type = 2;
 	std::vector<std::byte> data = {std::byte(0xDE), std::byte(0xAD),
 	                               std::byte(0xBE), std::byte(0xEF)};
 
 	std::vector<std::byte> record =
-	    record_format::construct_record(header, data);
+	    record_format::construct_record(offset, type, data);
 
-	EXPECT_THAT(record,
-	            ElementsAre(std::byte(0x01), std::byte(0x02), std::byte(0x03),
-	                        std::byte(0x04), std::byte(0x05), std::byte(0x06),
-	                        std::byte(0x07), std::byte(0x08), std::byte(0x09),
-	                        std::byte(0x0A), std::byte(0x0B), std::byte(0x0C),
-	                        std::byte(0x0D), std::byte(0x0E), std::byte(0x0F),
+	// The CRC32c value of the data above is 0xF1DC778E, which is 0x8E77DCF1 in
+	// litte-endian as expected below.
+	EXPECT_THAT(record, ElementsAre(
+	                        // offset (u64, little-endian)
+	                        std::byte(0x01), std::byte(0x00), std::byte(0x00),
+	                        std::byte(0x00), std::byte(0x00), std::byte(0x00),
+	                        std::byte(0x00), std::byte(0x00),
+	                        // checksum (u32, little-endian)
+	                        std::byte(0x8E), std::byte(0x77), std::byte(0xDC),
+	                        std::byte(0xF1),
+	                        // length (u16, little-endian)
+	                        std::byte(0x04), std::byte(0x00),
+	                        // type (u8)
+	                        std::byte(0x02),
+	                        // data
 	                        std::byte(0xDE), std::byte(0xAD), std::byte(0xBE),
 	                        std::byte(0xEF)));
 }

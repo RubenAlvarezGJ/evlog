@@ -9,11 +9,9 @@ void Log::append(std::span<const std::byte> data) {
 		update_current();
 	}
 
-	std::uint32_t checksum = compute_checksum(data);
-	std::uint16_t length = static_cast<std::uint16_t>(data.size());
 	std::uint8_t type = 0x00u; // TODO: replace placeholder 0-value
 
-	current_->append_record(current_offset_, checksum, length, type, data);
+	current_->append_record(current_offset_, type, data);
 	++current_offset_;
 }
 
@@ -34,10 +32,6 @@ void Log::create_segment() {
 }
 
 void Log::update_current() { current_ = segments_.back().get(); }
-
-std::uint32_t Log::compute_checksum(std::span<const std::byte> data) {
-	return checksum::crc32c(data);
-}
 
 Segment *Log::find_segment(std::uint64_t offset) {
 	if (size() == 0 || segments_.front()->base_offset() > offset) {
