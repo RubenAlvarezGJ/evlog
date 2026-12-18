@@ -9,10 +9,7 @@
 
 class Log {
   public:
-	Log() {
-		create_segment();
-		update_current();
-	}
+	Log() { create_segment(); }
 
 	/**
 	 * Appends @p data to the log. The maximum size @p data can be is 64 KB.

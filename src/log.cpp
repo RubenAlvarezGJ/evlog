@@ -6,7 +6,6 @@
 void Log::append(std::uint8_t type, std::span<const std::byte> data) {
 	if (is_full(data.size())) {
 		create_segment();
-		update_current();
 	}
 
 	current_->append_record(current_offset_, type, data);
@@ -27,6 +26,7 @@ std::optional<std::vector<std::byte>> Log::read(std::uint64_t offset) {
 void Log::create_segment() {
 	auto segment = std::make_unique<Segment>(current_offset_);
 	segments_.push_back(std::move(segment));
+	update_current();
 }
 
 void Log::update_current() { current_ = segments_.back().get(); }
