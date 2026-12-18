@@ -1,15 +1,13 @@
 #include "log.hpp"
-#include "checksum.hpp"
+#include "constants.hpp"
 #include "segment.hpp"
 #include <ranges>
 
-void Log::append(std::span<const std::byte> data) {
-	if (segments_.empty()) {
+void Log::append(std::uint8_t type, std::span<const std::byte> data) {
+	if (is_full(data.size())) {
 		create_segment();
 		update_current();
 	}
-
-	std::uint8_t type = 0x00u; // TODO: replace placeholder 0-value
 
 	current_->append_record(current_offset_, type, data);
 	++current_offset_;
@@ -45,4 +43,9 @@ Segment *Log::find_segment(std::uint64_t offset) {
 	}
 
 	return nullptr;
+}
+
+bool Log::is_full(std::size_t data_size) {
+	return (current_->size() + constants::header_size + data_size) >
+	       constants::max_segment_size;
 }

@@ -9,14 +9,18 @@
 
 class Log {
   public:
-	Log() = default;
+	Log() {
+		create_segment();
+		update_current();
+	};
 
 	/**
 	 * Appends @p data to the log. The maximum size @p data can be is 64 KB.
 	 *
+	 * @param type Type of record.
 	 * @param data The data to append.
 	 */
-	void append(std::span<const std::byte> data);
+	void append(std::uint8_t type, std::span<const std::byte> data);
 
 	/**
 	 * Reads the record stored at @p offset.
@@ -37,6 +41,7 @@ class Log {
 	void create_segment();
 	void update_current();
 	[[nodiscard]] Segment *find_segment(std::uint64_t offset);
+	bool is_full(std::size_t data_size);
 
 	Segment *current_{};
 	std::size_t current_offset_{};

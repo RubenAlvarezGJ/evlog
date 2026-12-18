@@ -42,6 +42,13 @@ class Segment {
 	read_record(std::uint64_t offset);
 
 	/**
+	 * Returns this segment's size in bytes.
+	 *
+	 * @return 64-bit size of this segment.
+	 */
+	std::uint64_t size() const { return size_; }
+
+	/**
 	 * Returns this segment's base offset.
 	 *
 	 * @return 64-bit base offset.
@@ -57,6 +64,7 @@ class Segment {
 	std::vector<std::byte> read_data(std::uint64_t offset,
 	                                 std::uint16_t length);
 
+	std::uint64_t size_{};
 	std::uint64_t base_offset_{};
 	std::fstream file_;
 };

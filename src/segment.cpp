@@ -10,6 +10,7 @@ void Segment::append_record(std::uint64_t offset, std::uint8_t type,
 	    record_format::construct_record(offset, type, data);
 
 	append_bytes(record); // appends the record to the segment
+	++size_ += record.size();
 }
 
 std::optional<std::vector<std::byte>>
